@@ -58,7 +58,7 @@ local function putOnCursor(index,body)
         U.say(L("Freien Charakter-Makroplatz prüfen. Alternativ: ","Check free character macro slots. Or use: ")..body)
     end
 end
-local function makePocket(db,index,selectPocket)
+local function makePocket(db,index,configure,refresh)
     db.slots=db.slots or {}
     db.cols=math.max(2,math.min(5,tonumber(db.cols) or 4))
     db.rows=math.max(2,math.min(5,tonumber(db.rows) or 4))
@@ -69,8 +69,8 @@ local function makePocket(db,index,selectPocket)
     end
     if lastSlot()>capacity() then db.rows=5;db.cols=5 end
     local panel=U.window(db,"pos","EasyPocket "..index,230,318,305+index*9,-34-index*9,icon,index-1)
-    local slots,edit,selected={},false,nil
-    local mode,size,status,cols,rows,close,back,forward
+    local slots={}
+    local close
     local function toggle()
         if U.lock() then return end
         panel:SetShown(not panel:IsShown())
@@ -93,8 +93,12 @@ local function makePocket(db,index,selectPocket)
     handle:SetPoint("TOPLEFT",panel,"TOPLEFT",panel.easyNative and -5 or 4,panel.easyNative and 5 or -4)
     local side=panel.easyNative and 51 or 25
     handle:SetFrameLevel(panel.bar:GetFrameLevel()+2);handle:SetSize(side,side);handle:RegisterForDrag("LeftButton")
-    handle:SetScript("OnDragStart",function() putOnCursor(index,body) end)
-    U.tip(handle,L("Tasche ","Pocket ")..index,L("Auf die Aktionsleiste ziehen. Legt bei Bedarf ein Charakter-Makro an.","Drag onto your action bar. Creates a character macro if needed."))
+    local dragged=false
+    handle:RegisterForClicks("LeftButtonUp")
+    handle:SetScript("OnMouseDown",function() dragged=false end)
+    handle:SetScript("OnDragStart",function() dragged=true;putOnCursor(index,body) end)
+    handle:SetScript("OnClick",function() if not dragged then configure(index) end end)
+    U.tip(handle,L("Tasche ","Pocket ")..index,L("Klick: einrichten. Auf die Aktionsleiste ziehen: Charakter-Makro anlegen oder verwenden.","Click to configure. Drag onto your action bar to create or reuse a character macro."))
     local function live(b,e)
         if e.type=="item" then
             local ok,n=pcall(inventory,e.id)
@@ -123,6 +127,7 @@ local function makePocket(db,index,selectPocket)
             if C_Item and C_Item.GetItemIconByID then tex=C_Item.GetItemIconByID(e.id)
             elseif GetItemIcon then tex=GetItemIcon(e.id) end
         end
+        U.color(b.edge,e and U.brass or {.25,.23,.18})
         b.icon:SetTexture(tex or (e and 134400 or nil))
         b.icon:SetDesaturated(false)
         b.empty:SetShown(not e);b.count:SetText("")
@@ -135,86 +140,40 @@ local function makePocket(db,index,selectPocket)
         b:SetAttribute("item1",e and e.type=="item" and ("item:"..e.id) or nil)
         draw(i)
     end
-    local function paint()
-        local used=0
-        for i,b in ipairs(slots) do
-            b.mask:SetShown(edit and i<=capacity())
-            if db.slots[i] then used=used+1 end
-            U.color(b.edge,i==selected and U.gold or edit and {.49,.77,.48} or db.slots[i] and U.brass or {.25,.23,.18})
-            U.color(b.mask.shade,i==selected and {1,.77,.27,.39} or {.28,.7,.42,.06})
-        end
-        U.active(mode,edit)
-        mode.text:SetText(edit and L("Fertig","Done") or L("Bearbeiten","Edit"))
-        status:SetText(selected and (L("Platz ","Swap slot ")..selected..L(" tauschen mit …"," with …")) or edit and L("Ablegen oder Platz wählen","Drop or pick a slot") or (used.." / "..capacity()..L(" · Symbol auf Leiste ziehen"," · Drag icon to bar")))
-    end
-    local function set(i,remove)
-        if not edit or U.lock() then return end
-        GameTooltip:Hide()
-        if remove then db.slots[i]=nil
-        elseif GetCursorInfo() then
-            local kind,id=U.cursor(true)
-            if not id then return end
-            db.slots[i]={type=kind,id=id};ClearCursor()
-        elseif selected then
-            db.slots[i],db.slots[selected]=db.slots[selected],db.slots[i]
-            apply(selected)
-        elseif db.slots[i] then selected=i;paint();return
-        else return end
-        selected=nil;apply(i);paint()
-    end
     local function layout()
         local gap=db.small and 39 or 48
-        local w=math.max(222,20+gap*db.cols)
-        local bottom=62+gap*db.rows
-        panel:SetSize(w,bottom+86)
-        local function place(f,x,y,width)
-            f:ClearAllPoints();f:SetPoint("TOPLEFT",x,-y);f:SetWidth(width)
-        end
-        local mid=math.floor((w-26)/2)
-        place(mode,10,bottom+30,w-20)
-        place(cols,10,bottom,mid);place(rows,16+mid,bottom,mid)
-        cols.text:SetText(L("Breite: ","Width: ")..db.cols)
-        rows.text:SetText(L("Höhe: ","Height: ")..db.rows)
-        place(status,5,bottom+61,w-10)
-        place(close,w-32,3,24)
-        place(back,60,30,34);place(forward,w-44,30,34)
-        place(size,100,30,w-150)
-        size.text:SetText(db.small and L("Größer","Larger") or L("Kleiner","Smaller"))
+        local w=math.max(190,20+gap*db.cols)
+        panel:SetSize(w,60+gap*db.rows)
+        close:ClearAllPoints();close:SetPoint("TOPRIGHT",-5,-3)
         for i,b in ipairs(slots) do
             local x=(w-gap*db.cols)/2+2+((i-1)%db.cols)*gap
-            local y=60+math.floor((i-1)/db.cols)*gap
-            for _,f in ipairs({b,b.mask}) do
-                f:ClearAllPoints();f:SetPoint("TOPLEFT",x,-y);f:SetSize(gap-4,gap-4)
-            end
+            local y=51+math.floor((i-1)/db.cols)*gap
+            b:ClearAllPoints();b:SetPoint("TOPLEFT",x,-y);b:SetSize(gap-4,gap-4)
             b:SetShown(i<=capacity());b.icon:SetSize(gap-10,gap-10)
         end
     end
-    local function resize(k,other)
+    local function resize(k,delta)
         if U.lock() then return end
-        local val=db[k]%5+1
-        if val*db[other]<lastSlot() then
-            return U.say(L("Zuerst die letzten belegten Plätze verschieben.","Move the last filled slots first."))
+        if k=="small" then db.small=not db.small
+        else
+            local val=db[k]+delta
+            if val<2 or val>5 then return end
+            if val*db[k=="cols" and "rows" or "cols"]<lastSlot() then
+                return U.say(L("Zuerst die letzten belegten Plätze leeren.","Clear the last occupied slots first."))
+            end
+            db[k]=val
         end
-        db[k]=val;selected=nil;layout();paint()
+        layout();refresh()
     end
-    cols=U.button(panel,"",0,0,96,24,function() resize("cols","rows") end)
-    rows=U.button(panel,"",0,0,96,24,function() resize("rows","cols") end)
+    local function drop(i)
+        if U.lock() then return end
+        local kind,id=U.cursor(true)
+        if not id then return end
+        GameTooltip:Hide()
+        db.slots[i]={type=kind,id=id}
+        ClearCursor();apply(i);return true
+    end
     close=U.button(panel.bar,"X",0,0,24,24,toggle)
-    back=U.button(panel,"<",0,0,34,23,function() selectPocket(index,(index+2)%4+1) end)
-    forward=U.button(panel,">",0,0,34,23,function() selectPocket(index,index%4+1) end)
-    U.tip(back,L("Vorherige Tasche","Previous pocket"),L("Vier unabhängige Taschen.","Four independent pockets."))
-    U.tip(forward,L("Nächste Tasche","Next pocket"),L("Vier unabhängige Taschen.","Four independent pockets."))
-    mode=U.button(panel,L("Bearbeiten","Edit"),11,226,182,24,function()
-        if U.lock() then return end
-        edit=not edit;selected=nil;paint()
-    end)
-    U.tip(mode,L("Belegung ändern","Edit slots"),L("Zauber oder Item hineinziehen. Zwei Plätze anklicken zum Tauschen. Rechtsklick entfernt nur die Verknüpfung.","Drop a spell or item. Click two slots to swap. Right-click to remove the shortcut."))
-    size=U.button(panel,"–",164,4,29,22,function()
-        if U.lock() then return end
-        db.small=not db.small;layout()
-    end)
-    U.tip(size,L("Größe wechseln","Change size"),L("Wechselt zwischen normaler und kompakter Tasche.","Switch between normal and compact sizes."))
-    status=U.small(panel,"",5,256,194,U.quiet,"CENTER")
     for i=1,25 do
         local b=U.secure(panel,0,0,42,42);slots[i]=b
         b.icon=U.icon(b,nil,3,3,36,true)
@@ -228,34 +187,48 @@ local function makePocket(db,index,selectPocket)
         overlay:SetFrameLevel(b:GetFrameLevel()+3);overlay:EnableMouse(false)
         b.count=overlay:CreateFontString(nil,"OVERLAY","NumberFontNormal")
         b.count:SetPoint("BOTTOMRIGHT",-4,4)
-        local mask=CreateFrame("Button",nil,panel)
-        mask:SetFrameLevel(b:GetFrameLevel()+5)
-        mask.shade=U.fill(mask,{.28,.7,.42,.06})
-        U.fill(mask,{1,.82,.4,.24},"HIGHLIGHT")
-        mask:RegisterForClicks("LeftButtonUp","RightButtonUp")
-        mask:SetScript("OnReceiveDrag",function() set(i,false) end)
-        mask:SetScript("OnClick",function(_,mouse) set(i,mouse=="RightButton") end)
-        b.mask=mask;mask:Hide()
-        for _,f in ipairs({b,mask}) do
-            f:SetScript("OnEnter",function(self) U.tooltip(self,db.slots[i]) end)
-            f:SetScript("OnLeave",function() GameTooltip:Hide() end)
-        end
+        -- The secure template owns the left click. Right has no action.
+        -- A drag release may also generate a click; consume that gesture
+        -- without firing either the old or the newly assigned action.
+        local received,blocked=false,false
+        b:RegisterForClicks("LeftButtonUp","RightButtonUp")
+        b:SetScript("OnMouseDown",function() received=false end)
+        b:SetScript("OnReceiveDrag",function()
+            received=true
+            if GetCursorInfo() then drop(i) end
+        end)
+        b:SetScript("PreClick",function(self,mouse)
+            if mouse=="LeftButton" and not InCombatLockdown() and (received or GetCursorInfo()) then
+                blocked=true
+                self:SetAttribute("type1",nil)
+            end
+        end)
+        b:SetScript("PostClick",function(self,mouse)
+            if mouse=="RightButton" then
+                if GetCursorInfo() or not db.slots[i] or U.lock() then return end
+                GameTooltip:Hide();db.slots[i]=nil;apply(i)
+            elseif blocked then
+                blocked=false
+                if InCombatLockdown() then self.pending=true;return end
+                if received or not GetCursorInfo() or not drop(i) then apply(i) end
+            end
+            received=false
+        end)
+        b:SetScript("OnEnter",function(self) U.tooltip(self,db.slots[i]) end)
+        b:SetScript("OnLeave",function() GameTooltip:Hide() end)
         apply(i)
     end
     local elapsed,dirty=0,true
     for _,event in ipairs({"BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","SPELL_UPDATE_COOLDOWN","PLAYER_EQUIPMENT_CHANGED"}) do
         pcall(panel.RegisterEvent,panel,event)
     end
-    panel:HookScript("OnShow",function() db.hidden=false;dirty=true;elapsed=.08 end)
-    panel:HookScript("OnHide",function()
-        db.hidden=true
-        if edit then edit=false;selected=nil;paint() end
-    end)
+    panel:HookScript("OnShow",function() db.hidden=false;dirty=true;elapsed=.08;refresh() end)
+    panel:HookScript("OnHide",function() db.hidden=true;refresh() end)
     panel:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-    panel:RegisterEvent("PLAYER_REGEN_DISABLED")
+    panel:RegisterEvent("PLAYER_REGEN_ENABLED")
     panel:HookScript("OnEvent",function(_,event,id)
-        if event=="PLAYER_REGEN_DISABLED" then
-            if edit then edit=false;selected=nil;paint() end
+        if event=="PLAYER_REGEN_ENABLED" then
+            for i,b in ipairs(slots) do if b.pending then b.pending=nil;apply(i) end end
         elseif event=="GET_ITEM_INFO_RECEIVED" then
             for i,e in pairs(db.slots) do if e.type=="item" and e.id==id and slots[i] then draw(i) end end
         end
@@ -267,39 +240,66 @@ local function makePocket(db,index,selectPocket)
         dirty=false;elapsed=0
         for i,b in ipairs(slots) do if db.slots[i] then live(b,db.slots[i]) end end
     end)
-    local function editMode()
-        if U.lock() then return end
-        panel:Show();edit=not edit;selected=nil;paint()
-    end
-    layout();paint();panel:SetShown(not db.hidden)
-    return {panel=panel,toggle=toggle,edit=editMode,body=body}
+    layout();panel:SetShown(not db.hidden)
+    return {panel=panel,toggle=toggle,resize=resize,settings=db,body=body}
 end
 U.login(function()
     local db=U.profile()
     db.pockets=db.pockets or {}
     db.current=tonumber(db.current) or 1
-    if db.current<1 or db.current>4 then db.current=1 end
-    local pockets={}
-    local function selectPocket(old,new)
-        if U.lock() then return end
-        pockets[old].panel:Hide()
-        db.current=new
-        pockets[new].panel:Show()
+    if db.current<1 or db.current>4 or db.current%1~=0 then db.current=1 end
+    local pockets,tabs={},{}
+    local menu=U.window(db,"config",L("EasyPocket · Taschen","EasyPocket · Pockets"),380,318,-190,159,icon,4)
+    menu:Hide();menu:EnableMouse(true)
+    U.button(menu.bar,"X",348,3,24,24,function() menu:Hide() end)
+    local cols,rows,size,toggle
+    local function refresh()
+        if not menu:IsShown() then return end
+        local p=pockets[db.current]
+        for i,b in ipairs(tabs) do U.active(b,i==db.current) end
+        cols:SetText(tostring(p.settings.cols))
+        rows:SetText(tostring(p.settings.rows))
+        size.text:SetText(p.settings.small and L("Klein","Small") or L("Normal","Normal"))
+        toggle.text:SetText(p.panel:IsShown() and L("Tasche schließen","Close pocket") or L("Tasche öffnen","Open pocket"))
+    end
+    local function configure(i)
+        db.current=i
+        menu:Show();refresh()
     end
     for i=1,4 do
         if i>1 then db.pockets[i]=db.pockets[i] or {hidden=true} end
-        pockets[i]=makePocket(i==1 and db or db.pockets[i],i,selectPocket)
+        pockets[i]=makePocket(i==1 and db or db.pockets[i],i,configure,refresh)
+        tabs[i]=U.button(menu,L("Tasche ","Pocket ")..i,15+(i-1)*89,54,83,27,function() configure(i) end)
     end
+    local function dimension(label,y,k)
+        U.label(menu,label,19,y+6,172,U.gold)
+        for i,d in ipairs({-1,1}) do
+            U.button(menu,i==1 and "–" or "+",203+(i-1)*118,y,42,26,function() pockets[db.current].resize(k,d) end)
+        end
+        return U.label(menu,"",245,y+6,76,U.ivory,nil,"CENTER")
+    end
+    cols=dimension(L("Spalten","Columns"),96,"cols")
+    rows=dimension(L("Zeilen","Rows"),128,"rows")
+    U.label(menu,L("Symbolgröße","Icon size"),19,166,172,U.gold)
+    size=U.button(menu,"",203,160,160,26,function() pockets[db.current].resize("small") end)
+    U.line(menu,15,199,348,1,U.brass)
+    toggle=U.button(menu,"",15,211,170,28,function() pockets[db.current].toggle() end)
+    U.button(menu,L("Auf Aktionsleiste","To action bar"),192,211,171,28,function()
+        putOnCursor(db.current,pockets[db.current].body)
+    end)
+    U.small(menu,L("Zauber oder Gegenstand in einen Platz ziehen.","Drag a spell or item into a slot."),17,251,350)
+    U.small(menu,L("Links: benutzen · Rechts: Verknüpfung entfernen","Left: use · Right: remove shortcut"),17,270,350)
+    U.small(menu,L("Belegung und Größe nur außerhalb des Kampfes ändern.","Edit slots and sizes outside combat."),17,289,350)
     U.mini(db,"EasyPocket",icon,4.56,function(mouse)
-        local p=pockets[db.current]
-        if mouse=="RightButton" then p.edit() else p.toggle() end
-    end,L("Links: Tasche\nRechts: Bearbeiten","Left: Pocket\nRight: Edit"))
+        if mouse=="RightButton" then pockets[db.current].toggle() else configure(db.current) end
+    end,L("Links: Taschen einrichten\nRechts: Tasche öffnen/schließen","Left: Configure pockets\nRight: Toggle pocket"))
     U.commands("EASYPOCKETFOREVER","ep",function(msg)
         if msg=="reset" then U.reset();return end
         local index=tonumber(msg:match("^([1-4])$"))
         if index then pockets[index].toggle()
         elseif msg=="bar" then putOnCursor(db.current,pockets[db.current].body)
+        elseif msg=="options" then configure(db.current)
         else pockets[db.current].toggle() end
     end)
-    U.say(L("/ep · Taschensymbol oben links auf die Aktionsleiste ziehen.","/ep · Drag the top left bag icon onto your action bar."))
+    U.say(L("/ep options · Taschensymbol auf die Aktionsleiste ziehen.","/ep options · Drag the bag icon onto your action bar."))
 end)
