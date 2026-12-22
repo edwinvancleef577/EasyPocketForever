@@ -2,7 +2,7 @@
 
 Four movable pockets with 2–5 rows and columns. Your original grid is pocket 1.
 
-**0.3.0-alpha · Interface 16001 · VanCleef**
+**0.3.1-alpha · Interface 16001 · VanCleef**
 Tested with simulated Lua events. In-game verification is pending.
 
 ## Installation

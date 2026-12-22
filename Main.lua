@@ -68,7 +68,7 @@ local function makePocket(db,index,selectPocket)
         return 0
     end
     if lastSlot()>capacity() then db.rows=5;db.cols=5 end
-    local panel=U.window(db,"pos","EasyPocket "..index,230,318,305+index*9,-34-index*9,icon)
+    local panel=U.window(db,"pos","EasyPocket "..index,230,318,305+index*9,-34-index*9,icon,index-1)
     local slots,edit,selected={},false,nil
     local mode,size,status,cols,rows,close,back,forward
     local function toggle()
@@ -92,7 +92,7 @@ local function makePocket(db,index,selectPocket)
     local handle=CreateFrame("Button",nil,panel.bar)
     handle:SetPoint("TOPLEFT",panel,"TOPLEFT",panel.easyNative and -5 or 4,panel.easyNative and 5 or -4)
     local side=panel.easyNative and 51 or 25
-    handle:SetSize(side,side);handle:RegisterForDrag("LeftButton")
+    handle:SetFrameLevel(panel.bar:GetFrameLevel()+2);handle:SetSize(side,side);handle:RegisterForDrag("LeftButton")
     handle:SetScript("OnDragStart",function() putOnCursor(index,body) end)
     U.tip(handle,L("Tasche ","Pocket ")..index,L("Auf die Aktionsleiste ziehen. Legt bei Bedarf ein Charakter-Makro an.","Drag onto your action bar. Creates a character macro if needed."))
     local function live(b,e)
