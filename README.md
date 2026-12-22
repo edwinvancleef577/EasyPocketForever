@@ -1,42 +1,87 @@
 # EasyPocket for OctoWoW Forever
 
-Four movable pockets with 2–5 rows and columns. Your original grid is pocket 1.
+**v1.0 · Interface 16001 · VanCleef**
 
-**0.3.2-alpha · Interface 16001 · VanCleef**
-Tested with simulated Lua events. In-game verification is pending.
+[Download ZIP](https://github.com/edwinvancleef577/EasyPocketForever/archive/refs/heads/main.zip) · [Deutsch](#deutsch)
 
-## Installation
+Keep a whole set of actions behind one button on your action bar. For example, put nine combat spells in a pocket that opens when you start attacking. Keep mounts and professions in a second pocket that only appears outside combat.
 
-Exit the game. Clone this repository into the Forever client's `Interface/AddOns` folder, or extract the GitHub ZIP and rename the extracted directory to `EasyPocketForever`. Check the exact case and layout:
+![A 3 × 3 pocket named Spells in Minimal mode next to its matching action-bar shortcut](docs/images/EasyPocketForever.png)
 
-`Interface/AddOns/EasyPocketForever/EasyPocketForever.toc`
+## Install
 
-EasyCore is included. No extra downloads or other Easy add-ons are required. Keep Vanilla versions in the Vanilla client.
+1. Close the Forever client and extract the ZIP.
+2. Rename the extracted folder to `EasyPocketForever` and put it in `_forever_/Interface/AddOns/`. Check that the file is directly at `EasyPocketForever/EasyPocketForever.toc`.
+3. Start the game, enable EasyPocket and enter `/ep options` or left-click the minimap icon.
 
-## First steps
+EasyCore is included. EasyPocket works independently of the other Easy add-ons. If you already had a single pocket, its actions stay in pocket 1.
 
-Left-click the minimap icon or a pocket's top-left bag icon to configure pockets (`/ep options`). Choose a pocket, set rows, columns and icon size, then open it. Right-click the minimap icon or use `/ep` to toggle the selected pocket. `/ep 1` through `/ep 4` toggle individual pockets.
+## Make your first pocket
 
-Drag spells from the spellbook or items from your bags onto slots. Dropping on a filled slot replaces the shortcut. Left-click to use, right-click to remove only the shortcut. No edit mode. Change slots and sizes outside combat. Clear occupied trailing slots before shrinking.
+1. Outside combat, select one of the six numbered pocket icons. Give it a name and choose from 54 icons on three pages. You can also drop an action onto a numbered icon to copy its artwork.
+2. Choose 2–5 columns and 2–5 rows. **Framed** adds a window around the slots. **Minimal** leaves empty slots transparent. The preview shows the selected pocket's contents at a smaller scale.
+3. Click **Open pocket**. Drag spells, abilities, macros, pet actions or usable items into the open grid. Left-click a shortcut to use it. Right-click to remove it. Dropping another action on a filled slot replaces the shortcut.
+4. Drag the numbered pocket icon from settings onto a free action-bar slot. Click it to open or close the pocket. The icon in the pocket's title bar works too.
 
-Drag the **bag icon at the top left of the pocket** onto a free action-bar slot, or use **To action bar** or `/ep bar` for the selected pocket. The first drag creates a character macro; later drags reuse it. Unrelated macros are never overwritten. The macro toggles that pocket through a secure button when available. Combat behavior needs in-game testing. If necessary use a manual macro such as `/ep 1` outside combat.
+The first drag creates a character macro and later drags reuse it. Leave a character macro slot free. To remove the action-bar shortcut, Shift-drag it off the bar outside combat and clear the cursor. The pocket, its contents and its macro stay intact.
 
-Drag the title bar to move a window. Use `/ep reset` to reset positions only. `/ep profile` lists profiles for this character. `/ep profile Tank` selects Tank, copying the current settings only if the name is new. Type `/reload` to apply. Use `/ep profile default` and reload to return to the original settings. The alternative command is `/epf`.
+## Choose when it opens
+
+| Open | Behavior |
+|---|---|
+| Manual | Toggle the pocket yourself. |
+| In combat | Open on entering combat and close when combat ends. |
+| Out of combat | Hide during combat and reopen afterward. |
+| Attack or combat | Open when melee auto-attack starts or you enter combat, whichever comes first. Close when both end. |
+
+Each pocket has its own rule. A manual toggle lasts until the next automatic transition. Attack detection depends on the client reporting auto-attack. If you use EasyCast, select **WoW** for plain hostile right-click to keep native right-click auto-attack. Unsupported automatic modes fall back to Manual.
+
+## Tips and commands
+
+- Drag the title bar to move a pocket. **Normal** slots measure 44 UI units and **Small** slots measure 35. They follow UI scale. Clear occupied trailing slots before shrinking the grid.
+- Use uniquely named macros. A pet action follows that slot on your current pet. Edit assignments, sizes and action-bar shortcuts outside combat.
+- `/ep` or a right-click on the minimap icon toggles the selected pocket. Use `/ep 1` through `/ep 6` for a particular pocket. `/ep reset` restores positions only.
+- `/ep profile` lists profiles for this character. `/ep profile Tank` selects Tank, copying the current settings only for a new name. Type `/reload` to apply. Use `/ep profile default` and reload to return to the original profile. The alternative command is `/epf`.
 
 ## Deutsch
 
-Vier verschiebbare Taschen mit jeweils 2–5 Zeilen und Spalten. Die bisherige Belegung bleibt in Tasche 1.
+**EasyPocket v1.0 für OctoWoW Forever** · [ZIP herunterladen](https://github.com/edwinvancleef577/EasyPocketForever/archive/refs/heads/main.zip)
 
-Die Alpha wurde in Lua simuliert. Der Spieltest steht noch aus. Spiel beenden, entpackten GitHub-Ordner in `EasyPocketForever` umbenennen und direkt in den Forever-Ordner `Interface/AddOns` legen. Groß- und Kleinschreibung beachten. EasyCore ist enthalten.
+Ein Platz auf der Aktionsleiste reicht für eine ganze Sammlung von Aktionen. Im Bild oben siehst du neun Zauber in einer Tasche und rechts daneben das passende Symbol auf der Aktionsleiste. Du kannst zum Beispiel eine Tasche beim Angriff öffnen und eine zweite mit Reittieren und Berufen nur außerhalb des Kampfes einblenden.
 
-Linksklick auf das Minimap-Symbol oder das Taschensymbol oben links öffnet die Einstellungen (`/ep options`). Hier Tasche wählen, Spalten, Zeilen und Symbolgröße einstellen und die Tasche öffnen. Rechtsklick auf das Minimap-Symbol oder `/ep` schaltet die gewählte Tasche um. `/ep 1` bis `/ep 4` öffnen und schließen die einzelnen Taschen.
+### Installation
 
-Zauber aus dem Zauberbuch oder Gegenstand aus dem Rucksack hineinziehen. Auf einem belegten Platz wird die Verknüpfung ersetzt. Linksklick führt die Aktion aus, Rechtsklick entfernt nur die Verknüpfung. Es gibt keinen Bearbeitungsmodus. Belegung und Größe außerhalb des Kampfes ändern. Vor dem Verkleinern die letzten belegten Plätze leeren.
+Spiel beenden, ZIP entpacken und den entpackten Ordner in `EasyPocketForever` umbenennen. Die Datei muss direkt unter `_forever_/Interface/AddOns/EasyPocketForever/EasyPocketForever.toc` liegen. Spiel starten und EasyPocket aktivieren. EasyCore ist enthalten. Weitere Add-ons sind nicht erforderlich. Die bisherige Belegung bleibt in Tasche 1 erhalten.
 
-Das **Taschensymbol oben links** auf einen freien Aktionsleistenplatz ziehen. Alternativ **Auf Aktionsleiste** oder `/ep bar` für die gewählte Tasche nutzen. Dabei wird bei Bedarf ein Charakter-Makro erstellt und wiederverwendet. Fremde Makros bleiben erhalten. Die Schaltfläche für den Kampf muss im Spiel geprüft werden. Alternativ außerhalb des Kampfes ein Makro mit `/ep 1` anlegen.
+### Erste Tasche einrichten
 
-Fenster an der Titelleiste verschieben. `/ep reset` setzt nur Positionen zurück. `/ep profile` listet die Profile dieses Charakters auf. `/ep profile Tank` wählt Tank und kopiert bei einem neuen Namen die aktuellen Einstellungen. Mit `/reload` anwenden. Mit `/ep profile default` und erneutem Laden kommst du zurück. Alternativer Befehl: `/epf`.
+1. Außerhalb des Kampfes `/ep options` eingeben oder mit der linken Maustaste auf das Minimap-Symbol klicken. Eines der sechs nummerierten Taschensymbole auswählen. Namen vergeben und aus 54 Motiven auf drei Seiten wählen. Eine Aktion auf das nummerierte Symbol ziehen, um ihr Bild zu übernehmen.
+2. Je 2–5 Spalten und Zeilen einstellen. **Fenster** zeigt einen Rahmen um die Tasche. Bei **Minimal** bleiben leere Plätze innen durchsichtig. Die Vorschau zeigt die tatsächlichen Aktionen verkleinert.
+3. **Tasche öffnen** anklicken. Fähigkeiten, Zauber, Makros, Pet-Aktionen oder Gegenstände in die offene Tasche ziehen. Linksklick führt die Aktion aus, Rechtsklick entfernt die Verknüpfung. Auf einem belegten Platz ersetzt die neue Aktion die bisherige.
+4. Das nummerierte Taschensymbol aus den Einstellungen oder das Symbol der geöffneten Tasche auf einen freien Platz der Aktionsleiste ziehen. Ein Klick öffnet oder schließt die Tasche.
+
+Beim ersten Ziehen wird ein Charakter-Makro angelegt und später wiederverwendet. Dafür einen Makroplatz freihalten. Zum Entfernen außerhalb des Kampfes die Umschalttaste gedrückt halten, das Symbol von der Leiste ziehen und den Mauszeiger leeren. Tasche, Inhalt und Makro bleiben erhalten.
+
+### Wann soll die Tasche erscheinen?
+
+Unter **Öffnen** für jede Tasche eine Regel wählen.
+
+| Einstellung | Verhalten |
+|---|---|
+| Manuell | Du öffnest und schließt die Tasche selbst. |
+| Im Kampf | Öffnet zu Kampfbeginn und schließt bei Kampfende. |
+| Außer Kampf | Blendet die Tasche im Kampf aus und danach wieder ein. |
+| Angriff oder Kampf | Öffnet bereits beim automatischen Nahkampfangriff oder bei Kampfbeginn. Schließt, wenn beides endet. |
+
+Eine manuelle Änderung gilt bis zum nächsten automatischen Wechsel. Die Angriffserkennung hängt von der Meldung des Clients ab. Wer mit EasyCast den automatischen Angriff per Rechtsklick starten möchte, wählt für einfache Rechtsklicks auf Gegner **WoW**. Bei fehlender Unterstützung bleibt die manuelle Bedienung möglich.
+
+### Tipps und Befehle
+
+- Fenster an der Titelleiste verschieben. **Normal** hat 44, **Klein** 35 UI-Einheiten pro Seite. Das Raster folgt der UI-Skalierung. Vor dem Verkleinern die letzten belegten Plätze leeren.
+- Makros eindeutig benennen. Pet-Aktionen folgen dem Aktionsplatz des aktuellen Begleiters. Belegung, Größe und Leistenplätze außerhalb des Kampfes ändern.
+- Rechtsklick auf das Minimap-Symbol oder `/ep` schaltet die gewählte Tasche um. Mit `/ep 1` bis `/ep 6` eine bestimmte Tasche öffnen oder schließen. `/ep reset` setzt nur die Positionen zurück.
+- `/ep profile` listet die Profile dieser Figur auf. `/ep profile Tank` wählt Tank und kopiert bei einem neuen Namen die aktuellen Einstellungen. Mit `/reload` anwenden. Mit `/ep profile default` und erneutem Laden zum ursprünglichen Profil zurückkehren. Alternativbefehl `/epf`.
 
 ## License
 
-See [LICENSE](LICENSE). For OctoWoW; use on official Blizzard-operated services is excluded.
+See [LICENSE](LICENSE). For OctoWoW. Use on official Blizzard-operated services is excluded.

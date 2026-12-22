@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: EasyPocket
-## Notes: OctoWoW Forever: A pocket for spells and items. /ep
-## Notes-deDE: OctoWoW Forever: Tasche für Zauber und Gegenstände. /ep
+## Notes: OctoWoW Forever: Action pockets for spells, macros, pets and items. /ep
+## Notes-deDE: OctoWoW Forever: Aktionstaschen für Zauber, Makros, Pets und Gegenstände. /ep
 ## Author: VanCleef
-## Version: 0.3.2-alpha
+## Version: 1.0
 ## SavedVariablesPerCharacter: EasyPocketForeverDB, EasyPocketForeverProfiles
 EasyCore.lua
 Main.lua
