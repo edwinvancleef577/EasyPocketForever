@@ -3,7 +3,7 @@
 ## Notes: OctoWoW Forever: A pocket for spells and items. /ep
 ## Notes-deDE: OctoWoW Forever: Tasche für Zauber und Gegenstände. /ep
 ## Author: VanCleef
-## Version: 0.2.2-alpha
+## Version: 0.3.0-alpha
 ## SavedVariablesPerCharacter: EasyPocketForeverDB, EasyPocketForeverProfiles
 EasyCore.lua
 Main.lua
