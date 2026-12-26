@@ -3,7 +3,7 @@
 ## Notes: OctoWoW Forever: Action pockets for spells, macros, pets and items. /ep
 ## Notes-deDE: OctoWoW Forever: Aktionstaschen für Zauber, Makros, Pets und Gegenstände. /ep
 ## Author: VanCleef
-## Version: 1.0
+## Version: 1.1
 ## SavedVariablesPerCharacter: EasyPocketForeverDB, EasyPocketForeverProfiles
 EasyCore.lua
 Main.lua

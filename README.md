@@ -1,6 +1,6 @@
 # EasyPocket for OctoWoW Forever
 
-**v1.0 · Interface 16001 · VanCleef**
+**v1.1 · Interface 16001 · VanCleef**
 
 [Download ZIP](https://github.com/edwinvancleef577/EasyPocketForever/archive/refs/heads/main.zip) · [Deutsch](#deutsch)
 
@@ -15,6 +15,8 @@ Keep a whole set of actions behind one button on your action bar. For example, p
 3. Start the game, enable EasyPocket and enter `/ep options` or left-click the minimap icon.
 
 EasyCore is included. EasyPocket works independently of the other Easy add-ons. If you already had a single pocket, its actions stay in pocket 1.
+
+With EasyTooltip 1.7, customize item shortcuts under **/ett items** and spells, macros and pet actions under **/ett spells**. Edit and save a section to use that layout. EasyPocket shares only the shortcut type, ID and icon for display. Macro commands stay private.
 
 ## Make your first pocket
 
@@ -45,13 +47,15 @@ Each pocket has its own rule. A manual toggle lasts until the next automatic tra
 
 ## Deutsch
 
-**EasyPocket v1.0 für OctoWoW Forever** · [ZIP herunterladen](https://github.com/edwinvancleef577/EasyPocketForever/archive/refs/heads/main.zip)
+**EasyPocket v1.1 für OctoWoW Forever** · [ZIP herunterladen](https://github.com/edwinvancleef577/EasyPocketForever/archive/refs/heads/main.zip)
 
 Ein Platz auf der Aktionsleiste reicht für eine ganze Sammlung von Aktionen. Im Bild oben siehst du neun Zauber in einer Tasche und rechts daneben das passende Symbol auf der Aktionsleiste. Du kannst zum Beispiel eine Tasche beim Angriff öffnen und eine zweite mit Reittieren und Berufen nur außerhalb des Kampfes einblenden.
 
 ### Installation
 
 Spiel beenden, ZIP entpacken und den entpackten Ordner in `EasyPocketForever` umbenennen. Die Datei muss direkt unter `_forever_/Interface/AddOns/EasyPocketForever/EasyPocketForever.toc` liegen. Spiel starten und EasyPocket aktivieren. EasyCore ist enthalten. Weitere Add-ons sind nicht erforderlich. Die bisherige Belegung bleibt in Tasche 1 erhalten.
+
+Mit EasyTooltip 1.7 lassen sich die Tooltips für Gegenstände unter **/ett items** und für Zauber, Makros und Begleiteraktionen unter **/ett spells** anpassen. Zum Aktivieren einen Bereich bearbeiten und speichern. EasyPocket übergibt nur Typ, ID und Symbol für die Anzeige. Makrobefehle bleiben privat.
 
 ### Erste Tasche einrichten
 

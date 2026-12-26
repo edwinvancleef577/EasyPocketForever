@@ -70,6 +70,12 @@ local function shortcutTip(b,e)
         GameTooltip:AddLine(L("Pet-Aktionsplatz ","Pet action slot ")..e.id,1,.85,.55)
         GameTooltip:Show()
     else U.tooltip(b,e) end
+    -- Some pocket actions produce plain lines with no tooltipData.
+    -- Hand off the exact owner and visible action only, never macro text.
+    local api=_G.EasyToolipAPI
+    if api and api.PocketTooltip then
+        pcall(function() api.PocketTooltip(b,e.type,e.id,shortcutIcon(e)) end)
+    end
 end
 local function inventory(id)
     if C_Item and C_Item.GetItemCount then return C_Item.GetItemCount(id) end
